@@ -1,0 +1,5 @@
+@extends('layouts.app')
+@section('title', 'User Details')
+@section('content')
+<a class="text-link" href="{{ route('users.index', [], false) }}">← Back to users</a><div class="page-heading detail-heading"><p class="eyebrow">DIRECTORY USER #{{ $user->id }}</p><h1>{{ $user->full_name }}</h1></div><section class="panel prose"><div class="avatar-preview"><img class="avatar avatar-large" width="112" height="112" src="{{ $user->avatar ? route('avatars.show', ['filename' => basename($user->avatar)], false) : asset('images/avatar-placeholder.svg') }}" alt="Profile picture for {{ $user->full_name }}"><dl class="details"><div><dt>Username</dt><dd>{{ $user->username }}</dd></div><div><dt>Full name</dt><dd>{{ $user->full_name }}</dd></div></dl></div><div class="actions"><a class="button button-primary" href="{{ route('users.edit', $user, false) }}">Edit User</a><form method="POST" action="{{ route('users.destroy', $user, false) }}" data-confirm="Delete this directory user and its profile picture? This action cannot be undone.">@csrf @method('DELETE')<button class="button button-secondary danger" type="submit">Delete User</button></form></div></section>
+@endsection

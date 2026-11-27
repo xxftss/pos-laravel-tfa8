@@ -1,0 +1,1 @@
+This text file is intentionally not an image. Use it to demonstrate avatar type validation.
