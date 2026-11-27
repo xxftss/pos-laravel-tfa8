@@ -1,0 +1,107 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>TFA8 POS · START_HERE</title><style>:root{--ink:#192538;--blue:#284da4;--line:#dde4ef}*{box-sizing:border-box}body{margin:0;background:#f4f6fa;color:var(--ink);font:16px/1.7 'Segoe UI',Arial,sans-serif}main{max-width:940px;margin:30px auto;padding:38px 46px;background:white;border:1px solid var(--line);border-radius:12px}h1{font-size:34px;line-height:1.2;margin-top:0}h2{margin:40px 0 14px;font-size:24px;border-top:1px solid var(--line);padding-top:25px;scroll-margin-top:20px}h3{font-size:19px}a{color:var(--blue)}code{font:13px Consolas,monospace;background:#eef2f8;padding:2px 4px;border-radius:3px;overflow-wrap:anywhere}pre{position:relative;background:#192538;color:#edf3ff;padding:45px 18px 18px;border-radius:8px;white-space:pre-wrap;overflow-wrap:anywhere;font-size:13px;line-height:1.7}pre code{background:none;padding:0;color:inherit}button{position:absolute;right:10px;top:9px;color:white;background:#334b70;border:1px solid #657da0;border-radius:4px;padding:5px 10px;cursor:pointer}table{border-collapse:collapse;width:100%;font-size:14px}td,th{padding:10px;border:1px solid var(--line);text-align:left;vertical-align:top}th{background:#eef2f8}li{margin:6px 0}blockquote{margin-left:0;padding-left:18px;border-left:3px solid var(--line)}.label{font-size:11px;letter-spacing:2px;color:#65758d;font-weight:bold}nav{display:flex;gap:16px;flex-wrap:wrap;margin-bottom:25px;font-size:13px}@media(max-width:650px){main{margin:12px;padding:24px 18px}h1{font-size:28px}h2{font-size:22px}table{display:block;overflow:auto}}@media print{body,main{background:white}main{border:0;padding:0;margin:0;max-width:none}button,nav{display:none}pre{background:#eee;color:black;padding:12px;font-size:10px}h2{break-after:avoid}a{color:black}}</style></head><body><main><p class="label">IT0049 · TFA8 · POS FOUNDATIONS</p><nav><a href="START_HERE.html">Start here</a><a href="README.html">README</a><a href="docs/GITHUB.html">GitHub</a><a href="docs/HOSTING_INFINITYFREE.html">Hosting</a><a href="docs/SCREENSHOTS.html">Screenshots</a><a href="docs/IMPORT_TFA7.html">Optional import</a></nav><h1>TFA8 POS setup and submission</h1>
+<p>This ZIP continues the TFA7 POS app with complete resource controllers and Breeze login protection. It is a separate project from the Tasks TSA4 you already submitted. Use your existing PHP/Composer installations on your own PC.</p>
+<h2>1. Extract into its own project folder</h2>
+<p>Save IT0049_TFA8_POS_Auth.zip in Downloads. Open PowerShell and run each line separately:</p>
+<pre><code class="language-powershell">New-Item -ItemType Directory -Path &quot;$env:USERPROFILE\Projects&quot; -Force
+Expand-Archive -LiteralPath &quot;$env:USERPROFILE\Downloads\IT0049_TFA8_POS_Auth.zip&quot; -DestinationPath &quot;$env:USERPROFILE\Projects\pos-laravel-tfa8&quot;
+Set-Location &quot;$env:USERPROFILE\Projects\pos-laravel-tfa8&quot;
+Test-Path .\artisan
+</code></pre>
+<p>The last command must return True. If the target already contains another project, use a new empty destination rather than overwriting it. This avoids extracting application files loose into Downloads.</p>
+<p>Open START_HERE.html in the extracted folder to read this guide in your browser.</p>
+<h2>2. Check PHP and Composer</h2>
+<pre><code class="language-powershell">php -v
+composer --version
+php tools/check-requirements.php
+</code></pre>
+<p>The source targets PHP 8.2–8.5. GD is required for the preserved avatar workflow. If php is not recognized but XAMPP is installed at the usual location:</p>
+<pre><code class="language-powershell">$env:Path = &quot;C:\xampp\php;&quot; + $env:Path
+php -v
+</code></pre>
+<p>If required extensions such as GD are missing, use the included personal configuration helper:</p>
+<pre><code class="language-powershell">New-Item -ItemType Directory -Path &quot;$env:USERPROFILE\LaravelTools&quot; -Force
+php tools/configure-windows-php.php &quot;$env:USERPROFILE\LaravelTools&quot;
+$env:PHPRC = &quot;$env:USERPROFILE\LaravelTools&quot;
+php --ini
+php tools/check-requirements.php
+</code></pre>
+<p>Repeat PHPRC in any new PowerShell window if you use that personal configuration. Missing DLLs must match your actual PHP build. The helper changes your personal copy of php.ini, not XAMPP&#39;s original.</p>
+<p>If Composer is missing, download its official portable file:</p>
+<pre><code class="language-powershell">New-Item -ItemType Directory -Path &quot;$env:USERPROFILE\LaravelTools&quot; -Force
+Invoke-WebRequest -Uri &quot;https://getcomposer.org/download/latest-stable/composer.phar&quot; -OutFile &quot;$env:USERPROFILE\LaravelTools\composer.phar&quot;
+php &quot;$env:USERPROFILE\LaravelTools\composer.phar&quot; --version
+</code></pre>
+<p>For every later composer command, substitute the portable prefix when needed. Example: <code>php &quot;$env:USERPROFILE\LaravelTools\composer.phar&quot; install</code>.</p>
+<h2>3. Install and initialize</h2>
+<p>For the normal starter-data setup:</p>
+<pre><code class="language-powershell">composer install
+php tools/setup.php
+php artisan test
+</code></pre>
+<p>Wait for each command to finish. Setup installs the official Breeze auth backend from its Composer package, creates .env/key/SQLite, migrates and supplies five customers plus five directory users. Registering a login is a separate action; the sample directory usernames have no published login password.</p>
+<p>This ZIP already has the application skeleton. It does not need composer create-project or copying over your TSA4 app. No npm build is needed for the supplied views.</p>
+<p>If you need your ACTUAL old TFA7 SQLite records, choose the fresh --no-seed/import workflow in docs/IMPORT_TFA7.html instead of the normal seeded setup. The importer refuses to overwrite existing POS records. The default setup already preserves the earlier TFA7 features and fictional starter data.</p>
+<p>PHP is unavailable in the authoring environment, so the supplied feature tests were not executed there. A test pass must come from your PC. Stop at any failed command and keep its complete error output. Do not upload a known-failing build.</p>
+<h2>4. Check the resource routes</h2>
+<pre><code class="language-powershell">php artisan route:list --path=customers -v
+php artisan route:list --path=users -v
+</code></pre>
+<p>Each resource should have index, create, store, show, edit, update and destroy with auth middleware. Update supports PUT/PATCH. Open routes/web.php in Notepad/VS Code to see exactly one Route::resource() line per directory inside the auth group.</p>
+<p>Screenshots: passing tests; route listings; the resource/auth code if requested.</p>
+<h2>5. Run TFA8 on port 8001</h2>
+<pre><code class="language-powershell">php artisan serve --host=127.0.0.1 --port=8001
+</code></pre>
+<p>Keep this terminal running and open <a href="http://127.0.0.1:8001">http://127.0.0.1:8001</a>. Port 8001 allows your earlier TSA4 server on port 8000 to remain separate. This app also uses its own session-cookie name.</p>
+<p>Home and About are public. Click Customers while logged out: you should reach the login page. Repeat for Users.</p>
+<p>Screenshots: guest redirected from /customers; guest redirected from /users. Keep the browser address visible.</p>
+<h2>6. Register and test the same protected pages</h2>
+<p>Click Register. Enter your name, email and a password of at least eight characters with matching confirmation. Use your own password; none is provided publicly. Registration logs you in.</p>
+<p>Open <a href="http://127.0.0.1:8001/customers">http://127.0.0.1:8001/customers</a> and <a href="http://127.0.0.1:8001/users">http://127.0.0.1:8001/users</a> again. This time each directory should open normally and show its starter records. Any authenticated user can manage the shared POS directories; this handout does not request roles.</p>
+<p>Screenshots: both working directories while logged in, with your signed-in name visible. These logged-out/logged-in pairs are the central TFA8 access-control evidence.</p>
+<h2>7. Verify full customer CRUD</h2>
+<ol>
+<li>Create Customer: leave Full name empty and enter not-an-email; submit. Capture the field errors.</li>
+<li>Enter Jordan Cruz, <a href="mailto:jordan.cruz@example.com">jordan.cruz@example.com</a> and optional phone 0900 000 2001; create it. Capture the new row.</li>
+<li>Click View on that record. Capture its details.</li>
+<li>Click Edit. Verify the form is prefilled, change the name to Jordan Cruz Updated and save. Capture the result.</li>
+<li>Delete that DEMO record and confirm the prompt. It should disappear; do not delete records you want to keep.</li>
+</ol>
+<p>The delete buttons use DELETE with CSRF protection. These POS deletions are permanent; the Tasks assessment&#39;s archival behavior is not used here.</p>
+<h2>8. Verify user-directory CRUD and retained avatar behavior</h2>
+<ol>
+<li>Create User with username alex.admin and no full name: capture duplicate/required-field errors.</li>
+<li>Create jordan.cashier with full name Jordan Cruz. This is a POS directory entry, not a new login credential.</li>
+<li>View the new row and open Edit; fields should be prefilled.</li>
+<li>Choose test-files/not-an-image.txt (use All Files in the picker) and save; capture rejection.</li>
+<li>Choose test-files/avatar-too-large.png and save; capture the 2 MB limit error.</li>
+<li>Choose test-files/avatar-valid.png and save. The prepared picture should appear, with placeholders on unchanged records.</li>
+<li>Edit the same record without choosing another file; the picture should remain. Replacement should work too.</li>
+<li>Delete the demo directory user when finished; its generated picture is cleaned up, while your login account remains signed in.</li>
+</ol>
+<h2>9. Log out and recheck access</h2>
+<p>Click Log out, then open /customers, /customers/1/edit, /users and /users/1/edit. They should require login again. The automated tests also verify guest POST/PUT/PATCH/DELETE requests cannot mutate records, not only that buttons are hidden.</p>
+<p>Screenshot: a protected page requiring login after logout. The public Home/About pages should still work.</p>
+<h2>10. Save screenshots</h2>
+<p>Use Windows+Shift+S → select area → Paint → Ctrl+V → Save PNG. Keep browser addresses visible. Save evidence privately outside the project source. docs/SCREENSHOTS.html has the suggested checklist. The handout explicitly requests GitHub and hosted links; screenshot count is not specified there.</p>
+<h2>11. Upload raw source to GitHub</h2>
+<p>Open a SECOND PowerShell and enter this project (repeat PATH/PHPRC only if you used them):</p>
+<pre><code class="language-powershell">Set-Location &quot;$env:USERPROFILE\Projects\pos-laravel-tfa8&quot;
+php tools/package.php github
+explorer &quot;$env:USERPROFILE\Projects&quot;
+</code></pre>
+<p>Open the new tfa8-github-... folder → browser-batches → Batch-01. Create a new GitHub repository named pos-laravel-tfa8. Use uploading an existing file, drag the CONTENTS of Batch-01 into the repository root and commit. Repeat for all remaining batches, always at the root. Do not upload the enclosing Batch folder or only this ZIP.</p>
+<p>Check app, bootstrap, config, database, public, resources, routes, storage, tests, tools, artisan, composer.json, composer.lock and README.md. Confirm routes/auth.php and app/Http/Controllers/Auth exist. Include .gitignore and .env.example; exclude the real .env and runtime data. Enable Hidden items in File Explorer if needed. See docs/GITHUB.html for the CLI alternative.</p>
+<h2>12. Upload the working site</h2>
+<p>Follow docs/HOSTING_INFINITYFREE.html. It covers a new MySQL database, a private export, production dependencies, host-only .env, FTP upload and online auth checks. The command sequence begins:</p>
+<pre><code class="language-powershell">php artisan app:export-mysql
+composer install --no-dev
+composer dump-autoload --no-dev
+php artisan optimize:clear
+php tools/package.php hosting
+</code></pre>
+<p>Import database/exports/tfa8-private.sql once into a new empty hosting database through phpMyAdmin. Never publish that SQL because it contains login password hashes. The hosting package includes vendor and prepared pictures. Set a new application key, exact database values and domain in its host-only .env; keep APP_DEBUG=false. Upload the root rewrite first, then all contents into the correct htdocs, preserving public/.htaccess.</p>
+<p>Test logged-out redirects and logged-in CRUD for BOTH directories on the real hosted domain. Check that /.env and /storage/logs/laravel.log never display content. Save hosted screenshots. Restore local test tools with composer install after production preparation.</p>
+<h2>13. Submit and keep a private backup</h2>
+<p>Submit the GitHub repository URL and the working hosted URL. If the repository is private, share assessor access. The professor can register a login and test the resource pages.</p>
+<p>Keep your full project, original ZIP, screenshots and both links. Back up .env, database/database.sqlite and storage/app/public/avatars privately; GitHub intentionally excludes those runtime files. Your submitted TSA4 folder/repository and prior TFA7 work remain separate.</p>
+</main><script>document.querySelectorAll('pre').forEach(pre=>{const button=document.createElement('button');button.type='button';button.textContent='Copy';button.onclick=async()=>{const text=pre.querySelector('code').textContent;try{await navigator.clipboard.writeText(text);button.textContent='Copied'}catch{const r=document.createRange();r.selectNodeContents(pre.querySelector('code'));const s=window.getSelection();s.removeAllRanges();s.addRange(r);button.textContent='Press Ctrl+C'}};pre.appendChild(button)});</script></body></html>

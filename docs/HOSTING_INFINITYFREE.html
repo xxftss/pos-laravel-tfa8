@@ -1,0 +1,90 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>TFA8 POS · HOSTING_INFINITYFREE</title><style>:root{--ink:#192538;--blue:#284da4;--line:#dde4ef}*{box-sizing:border-box}body{margin:0;background:#f4f6fa;color:var(--ink);font:16px/1.7 'Segoe UI',Arial,sans-serif}main{max-width:940px;margin:30px auto;padding:38px 46px;background:white;border:1px solid var(--line);border-radius:12px}h1{font-size:34px;line-height:1.2;margin-top:0}h2{margin:40px 0 14px;font-size:24px;border-top:1px solid var(--line);padding-top:25px;scroll-margin-top:20px}h3{font-size:19px}a{color:var(--blue)}code{font:13px Consolas,monospace;background:#eef2f8;padding:2px 4px;border-radius:3px;overflow-wrap:anywhere}pre{position:relative;background:#192538;color:#edf3ff;padding:45px 18px 18px;border-radius:8px;white-space:pre-wrap;overflow-wrap:anywhere;font-size:13px;line-height:1.7}pre code{background:none;padding:0;color:inherit}button{position:absolute;right:10px;top:9px;color:white;background:#334b70;border:1px solid #657da0;border-radius:4px;padding:5px 10px;cursor:pointer}table{border-collapse:collapse;width:100%;font-size:14px}td,th{padding:10px;border:1px solid var(--line);text-align:left;vertical-align:top}th{background:#eef2f8}li{margin:6px 0}blockquote{margin-left:0;padding-left:18px;border-left:3px solid var(--line)}.label{font-size:11px;letter-spacing:2px;color:#65758d;font-weight:bold}nav{display:flex;gap:16px;flex-wrap:wrap;margin-bottom:25px;font-size:13px}@media(max-width:650px){main{margin:12px;padding:24px 18px}h1{font-size:28px}h2{font-size:22px}table{display:block;overflow:auto}}@media print{body,main{background:white}main{border:0;padding:0;margin:0;max-width:none}button,nav{display:none}pre{background:#eee;color:black;padding:12px;font-size:10px}h2{break-after:avoid}a{color:black}}</style></head><body><main><p class="label">IT0049 · TFA8 · POS FOUNDATIONS</p><nav><a href="../START_HERE.html">Start here</a><a href="../README.html">README</a><a href="GITHUB.html">GitHub</a><a href="HOSTING_INFINITYFREE.html">Hosting</a><a href="SCREENSHOTS.html">Screenshots</a><a href="IMPORT_TFA7.html">Optional import</a></nav><h1>Host TFA8 on InfinityFree</h1>
+<p>Finish local setup, passing tests, manual access-control checks and GitHub source upload first. Use a new empty site/subdomain for TFA8 so earlier submissions stay intact.</p>
+<h2>1. Hosted database</h2>
+<p>InfinityFree → your hosting account → Control Panel → MySQL Databases. Create a new empty database with suffix tfa8. Privately copy its full database name, MySQL username, MySQL hostname and hosting-account password. The hostname is not localhost; the hosting-account password may differ from your dashboard login password.</p>
+<p>If you want the same login account on hosting, register locally before exporting. Otherwise register on the hosted app after upload. Do not publish a reusable personal password as a demo credential.</p>
+<h2>2. Export and import current records</h2>
+<p>In the project terminal:</p>
+<pre><code class="language-powershell">php artisan app:export-mysql
+</code></pre>
+<p>The private file is database/exports/tfa8-private.sql. It includes authentication password hashes, customers and POS user_accounts/avatar paths. Password-reset tokens are omitted. Keep it out of GitHub and public/.</p>
+<p>Open hosting phpMyAdmin, select the NEW EMPTY database → Import → choose tfa8-private.sql → Import/Go. Confirm users, password_reset_tokens, customers and user_accounts exist. Import only once; it deliberately does not drop tables and is not an update strategy for an existing hosted database.</p>
+<h2>3. Prepare production files locally</h2>
+<pre><code class="language-powershell">composer install --no-dev
+composer dump-autoload --no-dev
+php artisan optimize:clear
+php tools/package.php hosting
+php artisan key:generate --show
+</code></pre>
+<p>Use the portable Composer prefix from START_HERE if needed. Keep optimize-autoloader=false and do not add -o. Fix any oversized-file warning before uploading.</p>
+<p>Open the new sibling tfa8-hosting-... folder printed by the helper. Its .env is a HOST-ONLY placeholder template; your local .env is excluded. The last key command prints a new base64 key without replacing your local key.</p>
+<h2>4. Fill the host-only .env</h2>
+<table>
+<thead>
+<tr>
+<th>Setting</th>
+<th>What to enter</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>APP_KEY</td>
+<td>The complete generated base64 key</td>
+</tr>
+<tr>
+<td>APP_URL and ASSET_URL</td>
+<td>Exact active domain with its working scheme</td>
+</tr>
+<tr>
+<td>DB_HOST</td>
+<td>The hosting MySQL hostname</td>
+</tr>
+<tr>
+<td>DB_DATABASE</td>
+<td>Full prefixed database name</td>
+</tr>
+<tr>
+<td>DB_USERNAME</td>
+<td>MySQL username</td>
+</tr>
+<tr>
+<td>DB_PASSWORD</td>
+<td>Hosting-account password, within the supplied quotes</td>
+</tr>
+<tr>
+<td>STUDENT_NAME and STUDENT_SECTION</td>
+<td>Your student details</td>
+</tr>
+</tbody></table>
+<p>Keep APP_ENV=production, APP_DEBUG=false, SESSION_DRIVER=file, CACHE_STORE=file and QUEUE_CONNECTION=sync. MAIL_MAILER=log supports safe password-reset demonstrations without a real inbox. Keep logs private.</p>
+<p>The template uses SESSION_SECURE_COOKIE=true for HTTPS. Finish the free SSL setup first. For temporary HTTP testing only, use HTTP URLs and secure cookies false; restore HTTPS and secure cookies before sharing the final site. Save and close Notepad. Never upload this .env to GitHub or screenshot its credentials/key.</p>
+<h2>5. Upload using FTP</h2>
+<p>Use an approved FTP client such as FileZilla Client with the account&#39;s FTP Details (hostname, username, hosting-account password, port 21). Open the htdocs assigned to this specific domain. Added domains can have their own domain/htdocs directory.</p>
+<ol>
+<li>Upload the hosting folder&#39;s ROOT .htaccess FIRST into htdocs.</li>
+<li>Upload all CONTENTS of the tfa8-hosting-... folder, including vendor and .env. Do not upload the enclosing hosting folder.</li>
+<li>Preserve public/index.php and public/.htaccess. Keep bootstrap/cache and storage/framework directories so Laravel can write runtime files.</li>
+<li>Include storage/app/public/avatars if you added or imported pictures. The database paths must match the copied PNG filenames.</li>
+<li>Check FTP failed transfers and retry them. Remove only an unused default placeholder index page on this new site if it intercepts your home page.</li>
+</ol>
+<p>The root rewrite directs requests through public. The existing public/.htaccess routes them into Laravel. This app serves protected public-disk avatar files through a constrained controller, so no storage symlink is required. No npm server, queue worker or server-side Artisan command is needed.</p>
+<h2>6. Verify hosted access control</h2>
+<ol>
+<li>While logged out, open /customers and /users; both should redirect to /login.</li>
+<li>Register/log in and visit the SAME URLs; both should open normally.</li>
+<li>Create, view, edit and delete DEMO records in each resource. Confirm validation errors and avatar upload/display still work.</li>
+<li>Log out and revisit the management URLs; login must be required again.</li>
+<li>Check /.env and /storage/logs/laravel.log return an error such as 404/403, never file contents. If secrets are readable, remove the site from public access and fix routing before sharing.</li>
+<li>Save screenshots with the hosted URL and save the live application link alongside the GitHub source link.</li>
+</ol>
+<p>Restore local development/test dependencies afterward with composer install. Local SQLite and hosted MySQL are independent databases and do not automatically synchronize.</p>
+<h2>Troubleshooting</h2>
+<ul>
+<li>500: inspect the private server log; check .env values, PHP/GD requirements, vendor uploads and writable storage/bootstrap/cache. Keep APP_DEBUG=false online.</li>
+<li>Login loops: check sessions directory writes, HTTPS/secure cookies and application key. Avoid uploading local config caches.</li>
+<li>Database errors: use the exact MySQL hostname, database/user prefixes and hosting-account password.</li>
+<li>Avatars fail: confirm GD is available, public-disk storage is writable, and the prepared files were uploaded to the exact database paths.</li>
+<li>Missing classes: inspect failed transfers and oversized PHP files, especially an accidentally optimized classmap.</li>
+<li>Protected directory returns 404: confirm you uploaded routes and standard public/.htaccess, and imported the matching database.</li>
+</ul>
+<p>Official host reference: <a href="https://forum.infinityfree.com/t/how-to-install-a-laravel-site-on-infinityfree/118578">https://forum.infinityfree.com/t/how-to-install-a-laravel-site-on-infinityfree/118578</a></p>
+</main><script>document.querySelectorAll('pre').forEach(pre=>{const button=document.createElement('button');button.type='button';button.textContent='Copy';button.onclick=async()=>{const text=pre.querySelector('code').textContent;try{await navigator.clipboard.writeText(text);button.textContent='Copied'}catch{const r=document.createRange();r.selectNodeContents(pre.querySelector('code'));const s=window.getSelection();s.removeAllRanges();s.addRange(r);button.textContent='Press Ctrl+C'}};pre.appendChild(button)});</script></body></html>

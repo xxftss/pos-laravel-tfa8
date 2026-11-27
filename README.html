@@ -1,0 +1,151 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>TFA8 POS · README</title><style>:root{--ink:#192538;--blue:#284da4;--line:#dde4ef}*{box-sizing:border-box}body{margin:0;background:#f4f6fa;color:var(--ink);font:16px/1.7 'Segoe UI',Arial,sans-serif}main{max-width:940px;margin:30px auto;padding:38px 46px;background:white;border:1px solid var(--line);border-radius:12px}h1{font-size:34px;line-height:1.2;margin-top:0}h2{margin:40px 0 14px;font-size:24px;border-top:1px solid var(--line);padding-top:25px;scroll-margin-top:20px}h3{font-size:19px}a{color:var(--blue)}code{font:13px Consolas,monospace;background:#eef2f8;padding:2px 4px;border-radius:3px;overflow-wrap:anywhere}pre{position:relative;background:#192538;color:#edf3ff;padding:45px 18px 18px;border-radius:8px;white-space:pre-wrap;overflow-wrap:anywhere;font-size:13px;line-height:1.7}pre code{background:none;padding:0;color:inherit}button{position:absolute;right:10px;top:9px;color:white;background:#334b70;border:1px solid #657da0;border-radius:4px;padding:5px 10px;cursor:pointer}table{border-collapse:collapse;width:100%;font-size:14px}td,th{padding:10px;border:1px solid var(--line);text-align:left;vertical-align:top}th{background:#eef2f8}li{margin:6px 0}blockquote{margin-left:0;padding-left:18px;border-left:3px solid var(--line)}.label{font-size:11px;letter-spacing:2px;color:#65758d;font-weight:bold}nav{display:flex;gap:16px;flex-wrap:wrap;margin-bottom:25px;font-size:13px}@media(max-width:650px){main{margin:12px;padding:24px 18px}h1{font-size:28px}h2{font-size:22px}table{display:block;overflow:auto}}@media print{body,main{background:white}main{border:0;padding:0;margin:0;max-width:none}button,nav{display:none}pre{background:#eee;color:black;padding:12px;font-size:10px}h2{break-after:avoid}a{color:black}}</style></head><body><main><p class="label">IT0049 · TFA8 · POS FOUNDATIONS</p><nav><a href="START_HERE.html">Start here</a><a href="README.html">README</a><a href="docs/GITHUB.html">GitHub</a><a href="docs/HOSTING_INFINITYFREE.html">Hosting</a><a href="docs/SCREENSHOTS.html">Screenshots</a><a href="docs/IMPORT_TFA7.html">Optional import</a></nav><h1>POS Foundations TFA8</h1>
+<p>IT0049 TFA8 continues the TFA7 POS customer/user directories, completes both resource controllers, and requires Breeze login for every management page and action. The earlier validated forms, unique usernames, prepared avatars, placeholders and public-disk storage remain.</p>
+<h2>Quick start</h2>
+<p>Use PHP 8.2–8.5 with GD, mbstring, fileinfo, PDO SQLite and the standard Laravel extensions. Composer 2 is needed; Node/npm is unnecessary for these plain CSS views. The source targets Laravel 12 and Intervention Image 3 for compatibility with the existing XAMPP PHP 8.2 environment.</p>
+<p>Open PowerShell in this extracted project, then run:</p>
+<pre><code class="language-powershell">php tools/check-requirements.php
+composer install
+php tools/setup.php
+php artisan test
+php artisan serve --host=127.0.0.1 --port=8001
+</code></pre>
+<p>Open <a href="http://127.0.0.1:8001">http://127.0.0.1:8001</a>. Register your own email/password login. There is no hardcoded default login or public password. The five seeded directory usernames are POS records, not login credentials.</p>
+<p>Setup imports the official Breeze Blade authentication backend from the installed package, creates .env/key/SQLite, migrates and seeds. It keeps the supplied UI, so no breeze:install or npm build is needed afterward. Repeat setup preserves the key, edited auth files and an already-initialized POS database; it seeds only during first initialization. An explicit db:seed can restore/update sample rows, so avoid it on records you intend to preserve.</p>
+<p>The authoring environment has no PHP runtime or unrestricted Composer access. Static structural checks were performed; the supplied feature tests have not been executed here. Run them on your PC and complete the access-control checks before submission. The first Composer installation generates composer.lock; include that lock and the installed Breeze source in GitHub using the packaging helper.</p>
+<h2>Resource routing and access control</h2>
+<p>The core TFA8 code is in routes/web.php:</p>
+<pre><code class="language-php">Route::middleware(&#39;auth&#39;)-&gt;group(function () {
+    Route::resource(&#39;customers&#39;, CustomerController::class);
+    Route::resource(&#39;users&#39;, UserController::class);
+});
+</code></pre>
+<p>There is exactly one resource registration per directory, with all seven conventional actions. The actual group also contains the authenticated dashboard redirect and avatar-serving route. Home and About remain public.</p>
+<table>
+<thead>
+<tr>
+<th>Action</th>
+<th>HTTP method</th>
+<th>Customer URI</th>
+<th>User URI</th>
+<th>Access</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>index</td>
+<td>GET</td>
+<td>/customers</td>
+<td>/users</td>
+<td>Login required</td>
+</tr>
+<tr>
+<td>create</td>
+<td>GET</td>
+<td>/customers/create</td>
+<td>/users/create</td>
+<td>Login required</td>
+</tr>
+<tr>
+<td>store</td>
+<td>POST</td>
+<td>/customers</td>
+<td>/users</td>
+<td>Login required</td>
+</tr>
+<tr>
+<td>show</td>
+<td>GET</td>
+<td>/customers/{customer}</td>
+<td>/users/{user}</td>
+<td>Login required</td>
+</tr>
+<tr>
+<td>edit</td>
+<td>GET</td>
+<td>/customers/{customer}/edit</td>
+<td>/users/{user}/edit</td>
+<td>Login required</td>
+</tr>
+<tr>
+<td>update</td>
+<td>PUT/PATCH</td>
+<td>/customers/{customer}</td>
+<td>/users/{user}</td>
+<td>Login required</td>
+</tr>
+<tr>
+<td>destroy</td>
+<td>DELETE</td>
+<td>/customers/{customer}</td>
+<td>/users/{user}</td>
+<td>Login required</td>
+</tr>
+</tbody></table>
+<p>Inspect middleware with:</p>
+<pre><code class="language-powershell">php artisan route:list --path=customers -v
+php artisan route:list --path=users -v
+</code></pre>
+<p>Guest reads redirect to login, and guest POST/PUT/PATCH/DELETE requests are also rejected by auth middleware. Forms contain CSRF tokens, and edit/delete forms use method spoofing. Breeze&#39;s official backend supplies password hashing, session regeneration, login throttling, registration, logout and password-reset handling without bypasses. Registration remains open for the assessor to create a login. All registered users can manage the shared directories; role/ownership rules were not requested.</p>
+<h2>Models and the TFA7 continuation</h2>
+<table>
+<thead>
+<tr>
+<th>Table/model</th>
+<th>Purpose</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>customers / Customer</td>
+<td>TFA7 names, email addresses and optional phone numbers</td>
+</tr>
+<tr>
+<td>user_accounts / UserAccount</td>
+<td>TFA7 store usernames, full names and optional avatar paths</td>
+</tr>
+<tr>
+<td>users / User</td>
+<td>Standard Breeze login name, unique email, password hash and remember token</td>
+</tr>
+<tr>
+<td>password_reset_tokens</td>
+<td>Standard authentication reset tokens</td>
+</tr>
+</tbody></table>
+<p>TFA7&#39;s directory User model did not contain the email/password fields required by Breeze. This continuation preserves those POS fields in user_accounts and uses the standard users table for login. UserController binds UserAccount for /users/{user}; it does not edit or delete the authenticated User model. Deleting a directory entry therefore cannot delete the current login account.</p>
+<p>The default setup creates a new local database in this separate folder. It does not overwrite the prior TFA7/TSA4 files or database. To transfer actual earlier TFA7 SQLite records and prepared pictures, use the optional read-only importer in docs/IMPORT_TFA7.md before seeding a fresh target. Otherwise, the same five fictional customers/users are supplied as starter records.</p>
+<h2>Validated forms and avatars</h2>
+<p>Customer full name and valid email are required; phone is optional. Directory username and full name are required; username uniqueness ignores only the route-bound record on update. Text input is retained after validation errors and escaped in Blade output.</p>
+<p>On the user edit form, an optional JPEG/PNG/WebP up to 2 MB is decoded by Intervention Image 3 with GD, prepared as a 256 × 256 PNG, and written using Storage::disk(&#39;public&#39;). Only avatars/<UUID>.png is saved in the database. A constrained authenticated route serves the image, so a storage symlink is unnecessary on Windows/InfinityFree. Missing pictures use the placeholder. Updating without a new picture preserves the old one; replacement/deletion cleans up its generated file.</p>
+<p>Deleting a customer or POS directory user is a physical deletion in this POS project, with a confirmation prompt. TFA8 does not ask for the separate Tasks assessment&#39;s is_archived behavior.</p>
+<h2>Official Breeze scaffold</h2>
+<p>laravel/breeze is installed as a development dependency. tools/setup.php copies the official backend from vendor/laravel/breeze/stubs/default into app/Http/Controllers/Auth, app/Http/Requests/Auth/LoginRequest.php, and routes/auth.php. The project supplies its own matching Blade auth views. Generated files, license and docs/breeze-scaffold.json belong in the finished repository. The manifest records package version and file hashes; it notes differences if existing customized auth files are preserved on repeat setup.</p>
+<p>Run setup before publishing the GitHub copy. On a clone of the completed repository, the generated controllers/routes are already present. After installing production dependencies with --no-dev, Breeze&#39;s generator package is unnecessary at runtime because the copied application auth source remains.</p>
+<p>Password reset uses the log mailer by default; reset links are in the private storage/logs/laravel.log. Do not expose the log or include reset links in screenshots. This assessment does not include TSA4 task-completion notifications.</p>
+<h2>Tests and manual demonstration</h2>
+<p>Run php artisan test. Tests cover full resource registration, auth middleware, guest access/mutations, authenticated pages and CRUD, both update verbs, login/directory separation, logout restrictions, CSRF fields, input escaping, validation/old input, username uniqueness, avatar type/size/resizing/replacement/deletion and private export handling. Tests force in-memory SQLite and fake upload storage; they do not change your normal data or pictures.</p>
+<p>Manually open /customers and /users while logged out and capture their login redirects. Register/log in and open the SAME URLs; capture the working lists. Test create, detail, edit, delete, validation and avatar upload. Log out and repeat the protected access check. Suggested evidence is in docs/SCREENSHOTS.html.</p>
+<h2>GitHub source</h2>
+<p>After setup and passing tests:</p>
+<pre><code class="language-powershell">php tools/package.php github
+</code></pre>
+<p>A sibling tfa8-github-<timestamp> contains raw-source plus browser-batches/Batch-01, etc. Upload the contents of each batch to the repository root, not the Batch folder itself. The helper checks that composer.lock and the official auth source exist. It excludes .env, dependencies, private SQLite/SQL, logs, caches and runtime avatars. Migrations/seeders satisfy the database-source requirement. See docs/GITHUB.html for browser and CLI instructions.</p>
+<h2>Hosted copy</h2>
+<p>See docs/HOSTING_INFINITYFREE.html. The production build is separate from source packaging:</p>
+<pre><code class="language-powershell">php artisan app:export-mysql
+composer install --no-dev
+composer dump-autoload --no-dev
+php artisan optimize:clear
+php tools/package.php hosting
+</code></pre>
+<p>The private database/exports/tfa8-private.sql includes current login hashes and POS data. Import it once into a new empty hosting MySQL database, never into public/ or GitHub. Password-reset tokens are omitted. The hosting package includes vendor and prepared avatars, excludes private local data/caches, and adds a host-only environment template plus root rewrite. Fill credentials/key/domain, preserve public/.htaccess, and upload the root rewrite first into the correct htdocs.</p>
+<p>Check online guest redirects and authenticated CRUD on both resources, image display, and logout. Verify /.env and /storage/logs/laravel.log never reveal their contents. Keep APP_DEBUG=false online. Restore local test dependencies with composer install after preparing production.</p>
+<p>Submit the raw-source GitHub URL and live hosted URL. Keep source and deployment matched. Back up local .env, SQLite and avatars privately; these runtime files are intentionally excluded from GitHub.</p>
+<h2>References</h2>
+<ul>
+<li><a href="https://laravel.com/docs/12.x/controllers#resource-controllers">https://laravel.com/docs/12.x/controllers#resource-controllers</a></li>
+<li><a href="https://laravel.com/docs/12.x/routing#route-group-middleware">https://laravel.com/docs/12.x/routing#route-group-middleware</a></li>
+<li><a href="https://github.com/laravel/breeze">https://github.com/laravel/breeze</a></li>
+<li><a href="https://image.intervention.io/v3/getting-started/installation">https://image.intervention.io/v3/getting-started/installation</a></li>
+<li><a href="https://laravel.com/docs/12.x/filesystem">https://laravel.com/docs/12.x/filesystem</a></li>
+<li><a href="https://forum.infinityfree.com/t/how-to-install-a-laravel-site-on-infinityfree/118578">https://forum.infinityfree.com/t/how-to-install-a-laravel-site-on-infinityfree/118578</a></li>
+</ul>
+</main><script>document.querySelectorAll('pre').forEach(pre=>{const button=document.createElement('button');button.type='button';button.textContent='Copy';button.onclick=async()=>{const text=pre.querySelector('code').textContent;try{await navigator.clipboard.writeText(text);button.textContent='Copied'}catch{const r=document.createRange();r.selectNodeContents(pre.querySelector('code'));const s=window.getSelection();s.removeAllRanges();s.addRange(r);button.textContent='Press Ctrl+C'}};pre.appendChild(button)});</script></body></html>

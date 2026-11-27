@@ -1,0 +1,51 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>TFA8 POS · REQUIREMENTS</title><style>:root{--ink:#192538;--blue:#284da4;--line:#dde4ef}*{box-sizing:border-box}body{margin:0;background:#f4f6fa;color:var(--ink);font:16px/1.7 'Segoe UI',Arial,sans-serif}main{max-width:940px;margin:30px auto;padding:38px 46px;background:white;border:1px solid var(--line);border-radius:12px}h1{font-size:34px;line-height:1.2;margin-top:0}h2{margin:40px 0 14px;font-size:24px;border-top:1px solid var(--line);padding-top:25px;scroll-margin-top:20px}h3{font-size:19px}a{color:var(--blue)}code{font:13px Consolas,monospace;background:#eef2f8;padding:2px 4px;border-radius:3px;overflow-wrap:anywhere}pre{position:relative;background:#192538;color:#edf3ff;padding:45px 18px 18px;border-radius:8px;white-space:pre-wrap;overflow-wrap:anywhere;font-size:13px;line-height:1.7}pre code{background:none;padding:0;color:inherit}button{position:absolute;right:10px;top:9px;color:white;background:#334b70;border:1px solid #657da0;border-radius:4px;padding:5px 10px;cursor:pointer}table{border-collapse:collapse;width:100%;font-size:14px}td,th{padding:10px;border:1px solid var(--line);text-align:left;vertical-align:top}th{background:#eef2f8}li{margin:6px 0}blockquote{margin-left:0;padding-left:18px;border-left:3px solid var(--line)}.label{font-size:11px;letter-spacing:2px;color:#65758d;font-weight:bold}nav{display:flex;gap:16px;flex-wrap:wrap;margin-bottom:25px;font-size:13px}@media(max-width:650px){main{margin:12px;padding:24px 18px}h1{font-size:28px}h2{font-size:22px}table{display:block;overflow:auto}}@media print{body,main{background:white}main{border:0;padding:0;margin:0;max-width:none}button,nav{display:none}pre{background:#eee;color:black;padding:12px;font-size:10px}h2{break-after:avoid}a{color:black}}</style></head><body><main><p class="label">IT0049 · TFA8 · POS FOUNDATIONS</p><nav><a href="../START_HERE.html">Start here</a><a href="../README.html">README</a><a href="GITHUB.html">GitHub</a><a href="HOSTING_INFINITYFREE.html">Hosting</a><a href="SCREENSHOTS.html">Screenshots</a><a href="IMPORT_TFA7.html">Optional import</a></nav><h1>TFA8 requirement mapping</h1>
+<table>
+<thead>
+<tr>
+<th>Requirement</th>
+<th>Implementation</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Continue TFA5–TFA7 POS</td>
+<td>Preserved customer/user-directory fields, validation, prepared avatars and placeholder</td>
+</tr>
+<tr>
+<td>Single customer resource route</td>
+<td>Route::resource(&#39;customers&#39;, CustomerController::class)</td>
+</tr>
+<tr>
+<td>Single user resource route</td>
+<td>Route::resource(&#39;users&#39;, UserController::class)</td>
+</tr>
+<tr>
+<td>Conventional resource controllers</td>
+<td>index/create/store/show/edit/update/destroy in both controllers</td>
+</tr>
+<tr>
+<td>Breeze login/registration</td>
+<td>Official Breeze Blade backend imported by setup; custom matching auth views</td>
+</tr>
+<tr>
+<td>Protect both directories</td>
+<td>Both resources inside one auth middleware group, including index/show and every mutation</td>
+</tr>
+<tr>
+<td>Secure default auth</td>
+<td>Standard Breeze hashing, sessions, throttle, logout and CSRF handling preserved</td>
+</tr>
+<tr>
+<td>Logged-out/logged-in verification</td>
+<td>Feature tests and paired manual screenshot steps</td>
+</tr>
+<tr>
+<td>Raw project/database source</td>
+<td>Finished GitHub source plus migrations/seeders; private export for hosting</td>
+</tr>
+<tr>
+<td>README and live matching host</td>
+<td>Complete setup/hosting guides and production packaging helper</td>
+</tr>
+</tbody></table>
+<p>Login users and TFA7 POS directory users are separate models/tables so the old username/full_name/avatar schema remains intact while Breeze uses standard email/password credentials. The optional read-only SQLite importer transfers actual old POS records into a fresh empty target without modifying the original project.</p>
+</main><script>document.querySelectorAll('pre').forEach(pre=>{const button=document.createElement('button');button.type='button';button.textContent='Copy';button.onclick=async()=>{const text=pre.querySelector('code').textContent;try{await navigator.clipboard.writeText(text);button.textContent='Copied'}catch{const r=document.createRange();r.selectNodeContents(pre.querySelector('code'));const s=window.getSelection();s.removeAllRanges();s.addRange(r);button.textContent='Press Ctrl+C'}};pre.appendChild(button)});</script></body></html>
